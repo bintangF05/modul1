@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Lab 3 - Uji Klasifikasi Gambar</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 480px; margin: 40px auto; }
+  #preview { max-width: 100%; margin-top: 12px; border: 1px solid #ccc; }
+  #result { margin-top: 16px; white-space: pre-wrap; background: #f4f4f4; padding: 12px; }
+</style>
+</head>
+<body>
+  <h2>Uji Model Klasifikasi Gambar</h2>
+  <input type="file" id="fileInput" accept="image/*">
+  <button id="btn">Klasifikasi</button>
+  <img id="preview" style="display:none;">
+  <div id="result"></div>
+
+<script>
+const fileInput = document.getElementById('fileInput');
+const preview = document.getElementById('preview');
+const result = document.getElementById('result');
+
+fileInput.addEventListener('change', () => {
+  const file = fileInput.files[0];
+  if (file) {
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = 'block';
+  }
+});
+
+document.getElementById('btn').addEventListener('click', async () => {
+  const file = fileInput.files[0];
+  if (!file) { alert('Pilih gambar terlebih dahulu'); return; }
+  const formData = new FormData();
+  formData.append('file', file);
+  result.textContent = 'Memproses...';
+  try {
+    const res = await fetch('/predict', { method: 'POST', body: formData });
+    const data = await res.json();
+    result.textContent = JSON.stringify(data, null, 2);
+  } catch (err) {
+    result.textContent = 'Error: ' + err;
+  }
+});
+</script>
+</body>
+</html>
